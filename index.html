@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixels Editor Wiki</title>
+<link rel="icon" href="../icon.png">
+<style>
+:root {
+  --bg: #000000;
+  --bg-soft: #0b0b0d;
+  --panel: #111114;
+  --panel-2: #17171b;
+  --border: #232329;
+  --border-soft: #1b1b20;
+  --text: #e8e9ed;
+  --text-dim: #9a9ca6;
+  --text-faint: #62646d;
+  --accent: #2563ff;
+  --accent-hover: #4a7dff;
+  --accent-soft: rgba(37, 99, 255, 0.12);
+  --accent-line: rgba(37, 99, 255, 0.35);
+  --danger: #f0605a;
+  --success: #3fb950;
+  --radius: 10px;
+  --sidebar: 272px;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.65 "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent-hover); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.i {
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.i-sm { width: 15px; height: 15px; }
+.i-lg { width: 22px; height: 22px; }
+
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; width: var(--sidebar);
+  background: var(--bg-soft); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; z-index: 20;
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  padding: 20px 20px 16px;
+}
+.brand img { width: 36px; height: 36px; border-radius: 9px; }
+.brand-name { font-weight: 650; font-size: 16px; letter-spacing: 0.2px; }
+.brand-sub { font-size: 12px; color: var(--text-faint); }
+.search {
+  margin: 0 16px 12px; display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text-faint);
+}
+.search:focus-within { border-color: var(--accent); color: var(--text-dim); }
+.search input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0;
+  color: var(--text); font: inherit; font-size: 13px;
+}
+.nav { flex: 1; overflow-y: auto; padding: 4px 10px 24px; }
+.nav-group {
+  margin: 16px 10px 6px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--text-faint);
+}
+.nav a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; border-radius: 7px;
+  color: var(--text-dim); font-size: 13.5px; text-decoration: none;
+  border-left: 2px solid transparent;
+}
+.nav a:hover { background: var(--panel); color: var(--text); }
+.nav a.active { background: var(--accent-soft); color: #fff; border-left-color: var(--accent); }
+.nav a.active .i { color: var(--accent-hover); }
+.nav a.hidden { display: none; }
+.sidebar-foot {
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--text-faint);
+}
+
+.menu-toggle {
+  display: none; position: fixed; top: 14px; left: 14px; z-index: 30;
+  width: 40px; height: 40px; align-items: center; justify-content: center;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); cursor: pointer;
+}
+
+main { margin-left: var(--sidebar); }
+.content { max-width: 900px; margin: 0 auto; padding: 48px 48px 120px; }
+
+.hero {
+  position: relative; border: 1px solid var(--border); border-radius: 16px;
+  overflow: hidden; margin-bottom: 40px; background: var(--panel);
+}
+.hero img { display: block; width: 100%; height: auto; }
+.hero-body { padding: 28px 32px 30px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--accent-hover);
+}
+h1 { font-size: 38px; line-height: 1.15; margin: 10px 0 12px; letter-spacing: -0.5px; }
+.lead { font-size: 17px; color: var(--text-dim); margin: 0; max-width: 680px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 550;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+  text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: #202026; text-decoration: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-hover); }
+
+section { padding-top: 12px; margin-bottom: 56px; }
+h2 {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 25px; margin: 0 0 6px; letter-spacing: -0.2px;
+}
+.h2-icon {
+  width: 38px; height: 38px; border-radius: 9px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-hover);
+}
+.section-sub { color: var(--text-dim); margin: 0 0 22px 50px; }
+h3 { font-size: 17px; margin: 30px 0 10px; display: flex; align-items: center; gap: 9px; }
+h3 .i { color: var(--accent-hover); }
+p { margin: 0 0 14px; }
+ul, ol { padding-left: 22px; margin: 0 0 16px; }
+li { margin: 4px 0; }
+li::marker { color: var(--text-faint); }
+strong { color: #fff; font-weight: 600; }
+
+code {
+  font-family: var(--mono); font-size: 0.88em;
+  background: var(--panel-2); border: 1px solid var(--border);
+  padding: 1px 6px; border-radius: 5px; color: #c9d4ff;
+}
+kbd {
+  display: inline-block; min-width: 22px; text-align: center;
+  font-family: var(--mono); font-size: 12px; line-height: 1;
+  padding: 4px 7px; border-radius: 5px; color: var(--text);
+  background: linear-gradient(#1e1e24, #16161b);
+  border: 1px solid #2e2e36; border-bottom-width: 2px;
+}
+.keys { white-space: nowrap; }
+.keys kbd + kbd { margin-left: 3px; }
+
+.code {
+  position: relative; margin: 0 0 20px;
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden;
+}
+.code-head {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border-bottom: 1px solid var(--border); background: var(--panel);
+  font-size: 12px; color: var(--text-faint);
+}
+.code-head .name { flex: 1; font-family: var(--mono); }
+.copy {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 1px solid transparent; border-radius: 6px;
+  color: var(--text-dim); font: inherit; font-size: 12px; padding: 3px 8px; cursor: pointer;
+}
+.copy:hover { border-color: var(--border); color: var(--text); background: var(--panel-2); }
+.copy.done { color: var(--success); }
+pre {
+  margin: 0; padding: 16px 18px; overflow-x: auto;
+  font-family: var(--mono); font-size: 13px; line-height: 1.6; color: #d7dae3;
+}
+pre .k { color: #7aa2ff; }
+pre .s { color: #9ece6a; }
+pre .t { color: #e0af68; }
+pre .m { color: #bb9af7; }
+pre .n { color: #ff9e64; }
+
+.table-wrap {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; overflow-x: auto; margin: 0 0 20px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th {
+  text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.6px; color: var(--text-faint);
+  background: var(--panel); padding: 10px 14px; border-bottom: 1px solid var(--border);
+}
+td { padding: 10px 14px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #0c0c0f; }
+td:first-child { color: #fff; font-weight: 550; }
+.cell { display: flex; align-items: center; gap: 10px; }
+.cell .i { color: var(--accent-hover); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin: 0 0 22px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; transition: border-color 0.15s, transform 0.15s;
+}
+.card:hover { border-color: var(--accent-line); transform: translateY(-1px); }
+.card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.card-icon {
+  width: 40px; height: 40px; border-radius: 9px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--accent-hover);
+}
+.card-title { font-weight: 600; color: #fff; }
+.card-key { margin-left: auto; }
+.card p { color: var(--text-dim); font-size: 14px; margin: 0; }
+
+.callout {
+  display: flex; gap: 14px; padding: 14px 16px; margin: 0 0 20px;
+  border-radius: var(--radius); border: 1px solid var(--accent-line); background: var(--accent-soft);
+  font-size: 14px;
+}
+.callout .i { color: var(--accent-hover); margin-top: 2px; }
+.callout.warn { border-color: rgba(240, 96, 90, 0.35); background: rgba(240, 96, 90, 0.08); }
+.callout.warn .i { color: var(--danger); }
+.callout p { margin: 0; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; }
+.steps > li {
+  position: relative; padding: 0 0 18px 46px; margin: 0;
+  border-left: 1px solid var(--border); margin-left: 15px;
+}
+.steps > li:last-child { border-left-color: transparent; }
+.steps > li::before {
+  counter-increment: step; content: counter(step);
+  position: absolute; left: -15px; top: -2px; width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg); border: 1px solid var(--accent-line); border-radius: 50%;
+  color: var(--accent-hover); font-weight: 600; font-size: 13px;
+}
+.steps > li strong { display: block; margin-bottom: 2px; }
+
+.layout-map {
+  display: grid; grid-template-columns: 54px 1fr 150px; grid-template-rows: 26px 30px 170px 22px;
+  gap: 4px; margin: 0 0 22px; padding: 10px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 11px; color: var(--text-dim);
+}
+.layout-map div {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 4px;
+}
+.layout-map .lm-canvas {
+  background: repeating-conic-gradient(#1c1c22 0 25%, #141418 0 50%) 0 0 / 16px 16px;
+  color: var(--text);
+}
+.lm-menu, .lm-options, .lm-status { grid-column: 1 / -1; }
+
+footer {
+  margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; color: var(--text-faint); font-size: 13px;
+}
+footer img { width: 22px; height: 22px; border-radius: 6px; }
+
+@media (max-width: 960px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.2s; }
+  body.nav-open .sidebar { transform: none; box-shadow: 0 0 60px #000; }
+  .menu-toggle { display: flex; }
+  main { margin-left: 0; }
+  .content { padding: 72px 20px 100px; }
+  h1 { font-size: 30px; }
+  .section-sub { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-3-3z"/><path d="M9 12c-2.2 0-4 1.8-4 4 0 1.7-1 3-3 4 1 .7 2.6 1 4 1 3.3 0 6-2.7 6-6"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M7 21 2.9 16.9a2 2 0 0 1 0-2.8L13.1 3.9a2 2 0 0 1 2.8 0l5.2 5.2a2 2 0 0 1 0 2.8L11.9 21"/><path d="M7 21h14"/><path d="m8.5 9.5 6 6"/></symbol>
+  <symbol id="i-pipette" viewBox="0 0 24 24"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3z"/></symbol>
+  <symbol id="i-bucket" viewBox="0 0 24 24"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4z"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M14 3h1"/><path d="M9 21h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M3 14v1"/><path d="M21 9v1"/><path d="M21 14v1"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15.5" cy="8.5" r="1.2"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="m3 21 11-11"/><path d="m12.5 8.5 3 3"/><path d="M18 2.5v3"/><path d="M16.5 4h3"/><path d="M20.5 9v2"/><path d="M19.5 10h2"/><path d="M10 3v2"/><path d="M9 4h2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M2 12h20"/><path d="m9 5 3-3 3 3"/><path d="m9 19 3 3 3-3"/><path d="m5 9-3 3 3 3"/><path d="m19 9 3 3-3 3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01"/><path d="M10 9h.01"/><path d="M14 9h.01"/><path d="M18 9h.01"/><path d="M6 13h.01"/><path d="M18 13h.01"/><path d="M10 13h4"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/><path d="m7.5 5.5 9 5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+  <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></symbol>
+</svg>
+
+<button class="menu-toggle" aria-label="Open navigation" onclick="document.body.classList.toggle('nav-open')">
+  <svg class="i"><use href="#i-menu"/></svg>
+</button>
+
+<aside class="sidebar">
+  <div class="brand">
+    <img src="../icon.png" alt="">
+    <div>
+      <div class="brand-name">Pixels Editor</div>
+      <div class="brand-sub">Documentation</div>
+    </div>
+  </div>
+  <label class="search">
+    <svg class="i i-sm"><use href="#i-search"/></svg>
+    <input id="search" type="search" placeholder="Search the wiki" autocomplete="off">
+  </label>
+  <nav class="nav" id="nav">
+    <div class="nav-group">Basics</div>
+    <a href="#getting-started"><svg class="i"><use href="#i-play"/></svg>Getting started</a>
+    <a href="#workspace"><svg class="i"><use href="#i-layout"/></svg>Workspace</a>
+    <a href="#tools"><svg class="i"><use href="#i-brush"/></svg>Tools</a>
+    <a href="#colors"><svg class="i"><use href="#i-palette"/></svg>Colors</a>
+    <a href="#adjustments"><svg class="i"><use href="#i-wand"/></svg>Adjustments</a>
+    <a href="#selection"><svg class="i"><use href="#i-select"/></svg>Selection</a>
+    <a href="#history"><svg class="i"><use href="#i-history"/></svg>History</a>
+    <a href="#files"><svg class="i"><use href="#i-file"/></svg>Files</a>
+    <a href="#navigation"><svg class="i"><use href="#i-move"/></svg>Navigation &amp; zoom</a>
+    <div class="nav-group">Configuration</div>
+    <a href="#settings"><svg class="i"><use href="#i-sliders"/></svg>Settings</a>
+    <a href="#shortcuts"><svg class="i"><use href="#i-keyboard"/></svg>Keyboard shortcuts</a>
+    <div class="nav-group">Modules</div>
+    <a href="#modules"><svg class="i"><use href="#i-package"/></svg>Using modules</a>
+    <a href="#create-module"><svg class="i"><use href="#i-code"/></svg>Creating a module</a>
+    <a href="#api"><svg class="i"><use href="#i-book"/></svg>API reference</a>
+    <div class="nav-group">Help</div>
+    <a href="#troubleshooting"><svg class="i"><use href="#i-alert"/></svg>Troubleshooting</a>
+    <a href="#locations"><svg class="i"><use href="#i-folder"/></svg>File locations</a>
+  </nav>
+  <div class="sidebar-foot">Module API version 1</div>
+</aside>
+
+<main>
+<div class="content">
+
+<header class="hero">
+  <img src="header.gif" alt="Pixels Editor">
+  <div class="hero-body">
+    <span class="eyebrow"><svg class="i i-sm"><use href="#i-book"/></svg>Wiki</span>
+    <h1>Pixels Editor</h1>
+    <p class="lead">A pixel-art editor for small images. Paint, erase, fill and select, pick any color, recolor while keeping shading, and extend the app with your own modules that load while it is running.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#getting-started"><svg class="i i-sm"><use href="#i-play"/></svg>Get started</a>
+      <a class="btn" href="#create-module"><svg class="i i-sm"><use href="#i-code"/></svg>Write a module</a>
+      <a class="btn" href="#shortcuts"><svg class="i i-sm"><use href="#i-keyboard"/></svg>Shortcuts</a>
+    </div>
+  </div>
+</header>
+
+<section id="getting-started">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-play"/></svg></span>Getting started</h2>
+  <p class="section-sub">Your first pixel art in under a minute.</p>
+  <ol class="steps">
+    <li><strong>Open Pixels Editor</strong>It starts with a blank 32 × 32 white image, ready to draw on.</li>
+    <li><strong>Pick a size</strong>Press <span class="keys"><kbd>Ctrl</kbd><kbd>N</kbd></span> to choose another size or a transparent background, or <span class="keys"><kbd>Ctrl</kbd><kbd>O</kbd></span> to open an existing image. You can also drag an image onto the window.</li>
+    <li><strong>Choose a color</strong>Click in the color square on the right, or type a hex code such as <code>2563FF</code>.</li>
+    <li><strong>Draw</strong>Select the <svg class="i i-sm" style="vertical-align:-3px"><use href="#i-brush"/></svg> brush with <span class="keys"><kbd>B</kbd></span> and paint on the canvas. Left click uses the primary color, right click the secondary.</li>
+    <li><strong>Save</strong>Press <span class="keys"><kbd>Ctrl</kbd><kbd>S</kbd></span> to save, or <span class="keys"><kbd>Ctrl</kbd><kbd>E</kbd></span> to export a PNG straight to your export folder.</li>
+  </ol>
+  <div class="callout"><svg class="i"><use href="#i-info"/></svg><p>Made a mistake? <span class="keys"><kbd>Ctrl</kbd><kbd>Z</kbd></span> undoes it, and the History panel lets you jump back to any earlier step.</p></div>
+</section>
+
+<section id="workspace">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-layout"/></svg></span>Workspace</h2>
+  <p class="section-sub">Where everything lives on screen.</p>
+  <div class="layout-map" aria-hidden="true">
+    <div class="lm-menu">Menu bar</div>
+    <div class="lm-options">Options bar</div>
+    <div>Tools</div>
+    <div class="lm-canvas">Canvas</div>
+    <div>Color · Adjustments · Modules · History</div>
+    <div class="lm-status">Status bar</div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Area</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Menu bar</td><td>File, Edit, Image, Modules and View menus. Every item shows its shortcut.</td></tr>
+      <tr><td>Options bar</td><td>Settings for the current tool (brush size, selection info), plus undo, redo, zoom and grid buttons.</td></tr>
+      <tr><td>Toolbar</td><td>The five tools, the primary and secondary color swatches and the swap button.</td></tr>
+      <tr><td>Canvas</td><td>Your image. Transparent areas show a checkerboard.</td></tr>
+      <tr><td>Right panel</td><td>Color picker, Adjustments, Modules and History.</td></tr>
+      <tr><td>Status bar</td><td>Image size, zoom, the pixel under the cursor (position, hex color, alpha) and the last message.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="tools">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-brush"/></svg></span>Tools</h2>
+  <p class="section-sub">Left click uses the primary color, right click the secondary color.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-brush"/></svg></span><span class="card-title">Brush</span><span class="card-key keys"><kbd>B</kbd></span></div>
+      <p>Paints pixels. Size 1 to 64 px; sizes above 2 are round. A square outline shows where it will paint.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-eraser"/></svg></span><span class="card-title">Eraser</span><span class="card-key keys"><kbd>E</kbd></span></div>
+      <p>Makes pixels fully transparent. Uses the same size as the brush.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-pipette"/></svg></span><span class="card-title">Eyedropper</span><span class="card-key keys"><kbd>I</kbd></span></div>
+      <p>Picks a color from the image into the primary (left click) or secondary (right click) swatch.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-bucket"/></svg></span><span class="card-title">Paint Bucket</span><span class="card-key keys"><kbd>G</kbd></span></div>
+      <p>Fills the connected area of exactly the same color.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-select"/></svg></span><span class="card-title">Rectangle Select</span><span class="card-key keys"><kbd>M</kbd></span></div>
+      <p>Drag to select an area. Painting, filling, adjustments and modules then only affect it.</p>
+    </div>
+  </div>
+  <div class="callout"><svg class="i"><use href="#i-info"/></svg><p>Change the brush size with the − / + buttons in the options bar or with <span class="keys"><kbd>[</kbd></span> and <span class="keys"><kbd>]</kbd></span>.</p></div>
+</section>
+
+<section id="colors">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-palette"/></svg></span>Colors</h2>
+  <p class="section-sub">Every color is reachable from the Color panel.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Control</th><th>How to use it</th></tr></thead>
+    <tbody>
+      <tr><td>Saturation / brightness square</td><td>Click or drag to choose the shade.</td></tr>
+      <tr><td>Hue strip</td><td>Click or drag to change the hue.</td></tr>
+      <tr><td>Hex field</td><td>Click it, type a value like <code>1E6BFF</code> or <code>fff</code> and press <span class="keys"><kbd>Enter</kbd></span>.</td></tr>
+      <tr><td>Recent colors</td><td>The last 16 colors you used. Click one to make it the primary color.</td></tr>
+    </tbody>
+  </table></div>
+  <p>On the toolbar, the front swatch is the <strong>primary</strong> color and the back one the <strong>secondary</strong>. Click the back swatch, the <svg class="i i-sm" style="vertical-align:-3px"><use href="#i-swap"/></svg> swap button, or press <span class="keys"><kbd>X</kbd></span> to swap them. <span class="keys"><kbd>D</kbd></span> resets them to black and white.</p>
+</section>
+
+<section id="adjustments">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-wand"/></svg></span>Adjustments</h2>
+  <p class="section-sub">Applied to the selection if there is one, otherwise to the whole image. Transparent pixels are never touched.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-palette"/></svg></span><span class="card-title">Recolor</span><span class="card-key keys"><kbd>Ctrl</kbd><kbd>U</kbd></span></div>
+      <p>Gives every pixel the hue and saturation of the primary color while keeping its lightness, so shading and highlights survive.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-rotate"/></svg></span><span class="card-title">Hue Shift</span><span class="card-key keys"><kbd>Ctrl</kbd><kbd>H</kbd></span></div>
+      <p>Rotates all hues by the angle set next to the button, in 15° steps from −180° to 180°.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-contrast"/></svg></span><span class="card-title">Black &amp; White</span><span class="card-key keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd></span></div>
+      <p>Converts to grayscale using perceived brightness.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-sun"/></svg></span><span class="card-title">Sepia</span><span class="card-key keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd></span></div>
+      <p>Warm, old-photo tone.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-refresh"/></svg></span><span class="card-title">Invert</span><span class="card-key keys"><kbd>Ctrl</kbd><kbd>I</kbd></span></div>
+      <p>Turns every color into its negative.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-layers"/></svg></span><span class="card-title">Color Bands</span><span class="card-key keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>B</kbd></span></div>
+      <p>Reduces each channel to N levels (2 to 32) for flat, banded colors.</p>
+    </div>
+  </div>
+  <div class="callout"><svg class="i"><use href="#i-info"/></svg><p>To recolor only part of a sprite: select it with <span class="keys"><kbd>M</kbd></span>, pick a color, then press <span class="keys"><kbd>Ctrl</kbd><kbd>U</kbd></span>.</p></div>
+</section>
+
+<section id="selection">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-select"/></svg></span>Selection</h2>
+  <p class="section-sub">Limit any change to a rectangle.</p>
+  <ul>
+    <li>Drag with <strong>Rectangle Select</strong>. The options bar shows its size and position.</li>
+    <li><span class="keys"><kbd>Ctrl</kbd><kbd>A</kbd></span> selects everything; <span class="keys"><kbd>Ctrl</kbd><kbd>D</kbd></span> or <span class="keys"><kbd>Esc</kbd></span> deselects.</li>
+    <li><span class="keys"><kbd>Delete</kbd></span> clears the selected pixels to transparent, or the whole image when nothing is selected.</li>
+    <li>While a selection exists, the brush, eraser, bucket, adjustments and modules only change pixels inside it.</li>
+  </ul>
+</section>
+
+<section id="history">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-history"/></svg></span>History</h2>
+  <p class="section-sub">Every stroke, fill, adjustment and module is one step.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-undo"/></svg></span><span class="card-title">Undo</span><span class="card-key keys"><kbd>Ctrl</kbd><kbd>Z</kbd></span></div>
+      <p>Goes back one step.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-redo"/></svg></span><span class="card-title">Redo</span><span class="card-key keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd></span></div>
+      <p>Goes forward one step.</p>
+    </div>
+  </div>
+  <p>The <strong>History</strong> panel lists every step. Click any of them to jump straight to that state. Later steps are grayed out, and doing something new removes them. The app keeps 100 steps by default (5 to 1000 in Settings).</p>
+</section>
+
+<section id="files">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-file"/></svg></span>Files</h2>
+  <p class="section-sub">Create, open, save and export.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Action</th><th>Shortcut</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-square"/></svg>New Image</div></td><td class="keys"><kbd>Ctrl</kbd><kbd>N</kbd></td><td>Presets from 8 × 8 to 256 × 256, or any size from 1 to 2048. Background: white, transparent or the secondary color.</td></tr>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-folder"/></svg>Open</div></td><td class="keys"><kbd>Ctrl</kbd><kbd>O</kbd></td><td>PNG, BMP, GIF, JPEG, ICO and WebP up to 2048 × 2048. You can also drag an image onto the window.</td></tr>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-file"/></svg>Save</div></td><td class="keys"><kbd>Ctrl</kbd><kbd>S</kbd></td><td>Saves to the current file, or asks for a name the first time.</td></tr>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-copy"/></svg>Save As</div></td><td class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>S</kbd></td><td>PNG, BMP, GIF, JPEG, WebP or ICO. JPEG has no transparency.</td></tr>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-upload"/></svg>Quick Export</div></td><td class="keys"><kbd>Ctrl</kbd><kbd>E</kbd></td><td>Writes <code>name_timestamp.png</code> to the default export folder without asking.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The window title shows the file name, with <code>*</code> when there are unsaved changes.</p>
+</section>
+
+<section id="navigation">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-move"/></svg></span>Navigation &amp; zoom</h2>
+  <p class="section-sub">From 100% to 6400%. Pixels always stay sharp.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Action</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-zoom-in"/></svg>Zoom</div></td><td>Mouse wheel over the canvas (zooms toward the cursor), <span class="keys"><kbd>Ctrl</kbd><kbd>=</kbd></span> / <span class="keys"><kbd>Ctrl</kbd><kbd>-</kbd></span>, or the zoom buttons</td></tr>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-fit"/></svg>Fit on screen</div></td><td><span class="keys"><kbd>Ctrl</kbd><kbd>0</kbd></span> or the fit button</td></tr>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-move"/></svg>Pan</div></td><td>Drag with the middle mouse button, <span class="keys"><kbd>Shift</kbd></span> + wheel for horizontal, <span class="keys"><kbd>Alt</kbd></span> + wheel for both directions</td></tr>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-grid"/></svg>Pixel grid</div></td><td><span class="keys"><kbd>Ctrl</kbd><kbd>'</kbd></span> or the grid button. It appears once you are zoomed in enough.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="settings">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-sliders"/></svg></span>Settings</h2>
+  <p class="section-sub">Open with File › Settings or <span class="keys"><kbd>Ctrl</kbd><kbd>,</kbd></span>. Every change is saved at once.</p>
+  <div class="code">
+    <div class="code-head"><svg class="i i-sm"><use href="#i-file"/></svg><span class="name">Configuration file</span><button class="copy"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
+<pre>%APPDATA%\PixelsEditor\config.json</pre>
+  </div>
+  <h3><svg class="i"><use href="#i-sliders"/></svg>General</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Setting</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>Default export folder</td><td>Where Quick Export writes. Default: <code>%USERPROFILE%\Pictures\PixelsEditor</code>. <strong>Browse</strong> picks a folder, <strong>Open</strong> shows it.</td></tr>
+      <tr><td>Default new image size</td><td>Size used at startup and as the starting value in New Image.</td></tr>
+      <tr><td>Show pixel grid</td><td>Turns the grid on or off.</td></tr>
+      <tr><td>History states</td><td>Maximum number of undo steps (5 to 1000).</td></tr>
+      <tr><td>rustc path</td><td>Where Rust is installed, used to load modules. Leave it empty and the app finds it by itself; <strong>Check</strong> confirms it was found.</td></tr>
+      <tr><td>Configuration folder</td><td>Opens <code>%APPDATA%\PixelsEditor</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <h3><svg class="i"><use href="#i-keyboard"/></svg>Keybinds</h3>
+  <ol class="steps">
+    <li><strong>Pick a command</strong>Click the shortcut next to it. The button changes to “Press keys…”.</li>
+    <li><strong>Press the combination</strong>For example <span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>K</kbd></span>. <span class="keys"><kbd>Esc</kbd></span> cancels.</li>
+    <li><strong>Done</strong>If another command used that combination, it becomes “Unassigned”. <strong>Default</strong> restores one command; <strong>Reset all</strong> restores everything.</li>
+  </ol>
+</section>
+
+<section id="shortcuts">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-keyboard"/></svg></span>Keyboard shortcuts</h2>
+  <p class="section-sub">Defaults. Every one can be changed in Settings › Keybinds.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Command</th><th>Shortcut</th></tr></thead>
+    <tbody>
+      <tr><td>New Image</td><td class="keys"><kbd>Ctrl</kbd><kbd>N</kbd></td></tr>
+      <tr><td>Open</td><td class="keys"><kbd>Ctrl</kbd><kbd>O</kbd></td></tr>
+      <tr><td>Save</td><td class="keys"><kbd>Ctrl</kbd><kbd>S</kbd></td></tr>
+      <tr><td>Save As</td><td class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>S</kbd></td></tr>
+      <tr><td>Quick Export PNG</td><td class="keys"><kbd>Ctrl</kbd><kbd>E</kbd></td></tr>
+      <tr><td>Undo</td><td class="keys"><kbd>Ctrl</kbd><kbd>Z</kbd></td></tr>
+      <tr><td>Redo</td><td class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd></td></tr>
+      <tr><td>Brush · Eraser · Eyedropper · Bucket · Select</td><td class="keys"><kbd>B</kbd> <kbd>E</kbd> <kbd>I</kbd> <kbd>G</kbd> <kbd>M</kbd></td></tr>
+      <tr><td>Select All</td><td class="keys"><kbd>Ctrl</kbd><kbd>A</kbd></td></tr>
+      <tr><td>Deselect</td><td class="keys"><kbd>Ctrl</kbd><kbd>D</kbd></td></tr>
+      <tr><td>Clear selection pixels</td><td class="keys"><kbd>Delete</kbd></td></tr>
+      <tr><td>Swap colors · Reset colors</td><td class="keys"><kbd>X</kbd> <kbd>D</kbd></td></tr>
+      <tr><td>Brush size up · down</td><td class="keys"><kbd>]</kbd> <kbd>[</kbd></td></tr>
+      <tr><td>Zoom in · out · fit</td><td class="keys"><kbd>Ctrl</kbd><kbd>=</kbd> <kbd>Ctrl</kbd><kbd>-</kbd> <kbd>Ctrl</kbd><kbd>0</kbd></td></tr>
+      <tr><td>Toggle pixel grid</td><td class="keys"><kbd>Ctrl</kbd><kbd>'</kbd></td></tr>
+      <tr><td>Recolor · Hue Shift</td><td class="keys"><kbd>Ctrl</kbd><kbd>U</kbd> <kbd>Ctrl</kbd><kbd>H</kbd></td></tr>
+      <tr><td>Black &amp; White</td><td class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd></td></tr>
+      <tr><td>Sepia</td><td class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd></td></tr>
+      <tr><td>Invert</td><td class="keys"><kbd>Ctrl</kbd><kbd>I</kbd></td></tr>
+      <tr><td>Color Bands</td><td class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>B</kbd></td></tr>
+      <tr><td>Settings</td><td class="keys"><kbd>Ctrl</kbd><kbd>,</kbd></td></tr>
+      <tr><td>Close menu or dialog, then deselect</td><td class="keys"><kbd>Esc</kbd></td></tr>
+    </tbody>
+  </table></div>
+  <p>In text fields: <span class="keys"><kbd>Enter</kbd></span> confirms, <span class="keys"><kbd>Esc</kbd></span> cancels, <span class="keys"><kbd>Ctrl</kbd><kbd>V</kbd></span> pastes, <span class="keys"><kbd>Ctrl</kbd><kbd>A</kbd></span> clears and <span class="keys"><kbd>Tab</kbd></span> moves between width and height.</p>
+</section>
+
+<section id="modules">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-package"/></svg></span>Using modules</h2>
+  <p class="section-sub">Add your own effects to the app. They load instantly, with no restart.</p>
+  <div class="callout"><svg class="i"><use href="#i-info"/></svg><p>Modules are small <code>.rs</code> files written in Rust. To use them you need Rust installed on your computer; it is free at <a href="https://rustup.rs">rustup.rs</a>. Pixels Editor finds it automatically.</p></div>
+  <h3><svg class="i"><use href="#i-upload"/></svg>Install a module</h3>
+  <ul>
+    <li>Drag the <code>.rs</code> file onto the drop zone in <strong>Settings › Modules</strong>.</li>
+    <li>Or drag it onto the Modules panel on the right, or anywhere on the window.</li>
+    <li>Or click the drop zone and browse to the file.</li>
+    <li>Or copy it into <code>%APPDATA%\PixelsEditor\modules</code> yourself.</li>
+  </ul>
+  <p>The file is copied to the modules folder, compiled and added to the <strong>Modules</strong> menu and panel. Compiling takes a few seconds; the panel shows “Compiling…” meanwhile.</p>
+  <h3><svg class="i"><use href="#i-play"/></svg>Run a module</h3>
+  <p>Click it in the Modules panel or the Modules menu. It runs on the whole image, or only on the selection if there is one, and becomes a History step you can undo.</p>
+  <h3><svg class="i"><use href="#i-refresh"/></svg>Live reload</h3>
+  <p>The app checks the modules folder about once a second. <strong>Save a change to a module's <code>.rs</code> file and it is recompiled and replaced automatically.</strong> Deleting the file removes the module.</p>
+  <h3><svg class="i"><use href="#i-sliders"/></svg>Manage modules</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Button</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>New module from template</td><td>Creates <code>my_module_N.rs</code> in the modules folder and opens it in your editor.</td></tr>
+      <tr><td>Copy template</td><td>Copies the starter code to the clipboard.</td></tr>
+      <tr><td>Open folder</td><td>Opens <code>%APPDATA%\PixelsEditor\modules</code>.</td></tr>
+      <tr><td>Reload all</td><td>Recompiles every module.</td></tr>
+      <tr><td>Edit · Reload · Remove</td><td>Per module: open the source, recompile it, or delete it.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><svg class="i"><use href="#i-info"/></svg><p>If a module fails to compile, it is listed in red with the compiler errors and <strong>Edit</strong> and <strong>Retry</strong> buttons.</p></div>
+  <h3><svg class="i"><use href="#i-package"/></svg>Ready-made examples</h3>
+  <p>Pixels Editor comes with three example modules in the <code>sample-modules</code> folder. Drag them into the app to try them.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-square"/></svg></span><span class="card-title">outline.rs</span></div>
+      <p>Draws a 1 px outline in the primary color around opaque pixels.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-flip"/></svg></span><span class="card-title">mirror_horizontal.rs</span></div>
+      <p>Flips the image from left to right.</p>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="card-icon"><svg class="i i-lg"><use href="#i-grid"/></svg></span><span class="card-title">dither_noise.rs</span></div>
+      <p>Darkens every other pixel in a checker pattern for retro shading.</p>
+    </div>
+  </div>
+</section>
+
+<section id="create-module">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-code"/></svg></span>Creating a module</h2>
+  <p class="section-sub">From template to working effect in three steps.</p>
+  <ol class="steps">
+    <li><strong>Create it from the template</strong>Click <em>Modules › New Module From Template</em>. A new <code>.rs</code> file opens in your editor.</li>
+    <li><strong>Write your effect</strong>Change the name, the description and the body of <code>pixels_module_apply</code>.</li>
+    <li><strong>Save</strong>The module recompiles and reloads by itself. Run it from the Modules panel.</li>
+  </ol>
+  <h3><svg class="i"><use href="#i-file"/></svg>The template</h3>
+  <div class="code">
+    <div class="code-head"><svg class="i i-sm"><use href="#i-code"/></svg><span class="name">my_module_1.rs</span><button class="copy"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><span class="k">use</span> std::ffi::c_char;
+
+<span class="m">#[repr(C)]</span>
+<span class="k">pub struct</span> <span class="t">PixelsContext</span> {
+    <span class="k">pub</span> pixels: *<span class="k">mut</span> <span class="t">u8</span>,
+    <span class="k">pub</span> width: <span class="t">u32</span>,
+    <span class="k">pub</span> height: <span class="t">u32</span>,
+    <span class="k">pub</span> primary: [<span class="t">u8</span>; <span class="n">4</span>],
+    <span class="k">pub</span> secondary: [<span class="t">u8</span>; <span class="n">4</span>],
+}
+
+<span class="m">#[no_mangle]</span>
+<span class="k">pub extern</span> <span class="s">"C"</span> <span class="k">fn</span> pixels_module_api() -&gt; <span class="t">u32</span> {
+    <span class="n">1</span>
+}
+
+<span class="m">#[no_mangle]</span>
+<span class="k">pub extern</span> <span class="s">"C"</span> <span class="k">fn</span> pixels_module_name() -&gt; *<span class="k">const</span> <span class="t">c_char</span> {
+    <span class="s">c"My Module"</span>.as_ptr()
+}
+
+<span class="m">#[no_mangle]</span>
+<span class="k">pub extern</span> <span class="s">"C"</span> <span class="k">fn</span> pixels_module_description() -&gt; *<span class="k">const</span> <span class="t">c_char</span> {
+    <span class="s">c"Describe what this module does"</span>.as_ptr()
+}
+
+<span class="m">#[no_mangle]</span>
+<span class="k">pub extern</span> <span class="s">"C"</span> <span class="k">fn</span> pixels_module_apply(context: *<span class="k">mut</span> <span class="t">PixelsContext</span>) {
+    <span class="k">let</span> context = <span class="k">unsafe</span> { &amp;<span class="k">mut</span> *context };
+    <span class="k">let</span> len = (context.width * context.height * <span class="n">4</span>) <span class="k">as</span> <span class="t">usize</span>;
+    <span class="k">let</span> pixels = <span class="k">unsafe</span> { std::slice::from_raw_parts_mut(context.pixels, len) };
+    <span class="k">for</span> pixel <span class="k">in</span> pixels.chunks_exact_mut(<span class="n">4</span>) {
+        pixel[<span class="n">0</span>] = <span class="n">255</span> - pixel[<span class="n">0</span>];
+    }
+}</pre>
+  </div>
+  <h3><svg class="i"><use href="#i-swap"/></svg>Example: swap one color for another</h3>
+  <p>Replaces every pixel of the secondary color with the primary color. Use this as the body of <code>pixels_module_apply</code>:</p>
+  <div class="code">
+    <div class="code-head"><svg class="i i-sm"><use href="#i-code"/></svg><span class="name">secondary_to_primary.rs</span><button class="copy"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><span class="k">let</span> context = <span class="k">unsafe</span> { &amp;<span class="k">mut</span> *context };
+<span class="k">let</span> len = (context.width * context.height * <span class="n">4</span>) <span class="k">as</span> <span class="t">usize</span>;
+<span class="k">let</span> pixels = <span class="k">unsafe</span> { std::slice::from_raw_parts_mut(context.pixels, len) };
+<span class="k">for</span> pixel <span class="k">in</span> pixels.chunks_exact_mut(<span class="n">4</span>) {
+    <span class="k">if</span> pixel[..<span class="n">3</span>] == context.secondary[..<span class="n">3</span>] &amp;&amp; pixel[<span class="n">3</span>] &gt; <span class="n">0</span> {
+        pixel.copy_from_slice(&amp;context.primary);
+    }
+}</pre>
+  </div>
+  <h3><svg class="i"><use href="#i-layers"/></svg>Example: read neighbor pixels</h3>
+  <p>Read from a copy and write to the original. This adds a 1 px drop shadow down and to the right, in the secondary color:</p>
+  <div class="code">
+    <div class="code-head"><svg class="i i-sm"><use href="#i-code"/></svg><span class="name">drop_shadow.rs</span><button class="copy"><svg class="i i-sm"><use href="#i-copy"/></svg>Copy</button></div>
+<pre><span class="k">let</span> context = <span class="k">unsafe</span> { &amp;<span class="k">mut</span> *context };
+<span class="k">let</span> width = context.width <span class="k">as</span> <span class="t">usize</span>;
+<span class="k">let</span> height = context.height <span class="k">as</span> <span class="t">usize</span>;
+<span class="k">let</span> pixels = <span class="k">unsafe</span> { std::slice::from_raw_parts_mut(context.pixels, width * height * <span class="n">4</span>) };
+<span class="k">let</span> source = pixels.to_vec();
+<span class="k">let</span> index = |x: <span class="t">usize</span>, y: <span class="t">usize</span>| (y * width + x) * <span class="n">4</span>;
+
+<span class="k">for</span> y <span class="k">in</span> <span class="n">1</span>..height {
+    <span class="k">for</span> x <span class="k">in</span> <span class="n">1</span>..width {
+        <span class="k">let</span> empty = source[index(x, y) + <span class="n">3</span>] == <span class="n">0</span>;
+        <span class="k">let</span> casts_shadow = source[index(x - <span class="n">1</span>, y - <span class="n">1</span>) + <span class="n">3</span>] &gt; <span class="n">0</span>;
+        <span class="k">if</span> empty &amp;&amp; casts_shadow {
+            <span class="k">let</span> i = index(x, y);
+            pixels[i..i + <span class="n">4</span>].copy_from_slice(&amp;context.secondary);
+        }
+    }
+}</pre>
+  </div>
+</section>
+
+<section id="api">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-book"/></svg></span>API reference</h2>
+  <p class="section-sub">Module API version 1.</p>
+  <h3><svg class="i"><use href="#i-code"/></svg>Exported functions</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Function</th><th>Required</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>pixels_module_apply</code></td><td><strong>Yes</strong></td><td><code>extern "C" fn(*mut PixelsContext)</code>. Changes the image in place.</td></tr>
+      <tr><td><code>pixels_module_name</code></td><td>No</td><td><code>extern "C" fn() -&gt; *const c_char</code>. Name shown in the menu and panel; defaults to the file name.</td></tr>
+      <tr><td><code>pixels_module_description</code></td><td>No</td><td><code>extern "C" fn() -&gt; *const c_char</code>. Short text shown under the name.</td></tr>
+      <tr><td><code>pixels_module_api</code></td><td>No</td><td><code>extern "C" fn() -&gt; u32</code>. If present, it must return <code>1</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Every function needs <code>#[no_mangle]</code> (or <code>#[unsafe(no_mangle)]</code>). Strings must end in a null byte; <code>c"..."</code> literals do that for you.</p>
+  <h3><svg class="i"><use href="#i-layers"/></svg>PixelsContext</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>pixels</code></td><td><code>width × height × 4</code> bytes, row by row from the top-left corner, RGBA with 8 bits per channel.</td></tr>
+      <tr><td><code>width</code>, <code>height</code></td><td>Image size in pixels.</td></tr>
+      <tr><td><code>primary</code>, <code>secondary</code></td><td>The current colors as <code>[r, g, b, a]</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Pixel <code>(x, y)</code> starts at byte <code>(y * width + x) * 4</code>.</p>
+  <h3><svg class="i"><use href="#i-check"/></svg>Rules</h3>
+  <ul>
+    <li>Declare the struct exactly as shown, with <code>#[repr(C)]</code> and the fields in this order.</li>
+    <li>Never write past <code>width * height * 4</code> bytes.</li>
+    <li>The module always receives the whole image. If there is a selection, only the pixels inside it are kept.</li>
+    <li>A module is a single <code>.rs</code> file and can only use the Rust standard library.</li>
+    <li>The file name (without <code>.rs</code>) is the module ID. Saving a file with the same name replaces the module.</li>
+  </ul>
+  <div class="callout warn"><svg class="i"><use href="#i-alert"/></svg><p>Modules run inside the app. <strong>A panic or crash in a module closes the app</strong>, so save your image before trying a new module.</p></div>
+</section>
+
+<section id="troubleshooting">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-alert"/></svg></span>Troubleshooting</h2>
+  <p class="section-sub">Common problems and how to fix them.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>“rustc was not found”</td><td>Modules need Rust. Install it from <a href="https://rustup.rs">rustup.rs</a> and reopen the app, or set <strong>rustc path</strong> in Settings › General and click <strong>Check</strong>.</td></tr>
+      <tr><td>A module is listed in red</td><td>Read the compiler errors under it, fix the file and save it, or click <strong>Retry</strong>.</td></tr>
+      <tr><td>“Missing exported function pixels_module_apply”</td><td>Add <code>#[no_mangle]</code> and <code>pub extern "C"</code> to <code>pixels_module_apply</code>.</td></tr>
+      <tr><td>A module has no effect</td><td>With a selection active, the module only changes pixels inside it. Press <span class="keys"><kbd>Ctrl</kbd><kbd>D</kbd></span> and run it again.</td></tr>
+      <tr><td>An image will not open</td><td>The maximum size is 2048 × 2048.</td></tr>
+      <tr><td>A shortcut does nothing</td><td>Check Settings › Keybinds; it may be unassigned or used by another command.</td></tr>
+      <tr><td>Reset everything</td><td>Close the app and delete <code>%APPDATA%\PixelsEditor\config.json</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="locations">
+  <h2><span class="h2-icon"><svg class="i"><use href="#i-folder"/></svg></span>File locations</h2>
+  <p class="section-sub">Where the app keeps its data.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>What</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-sliders"/></svg>Settings</div></td><td><code>%APPDATA%\PixelsEditor\config.json</code></td></tr>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-package"/></svg>Modules</div></td><td><code>%APPDATA%\PixelsEditor\modules\*.rs</code></td></tr>
+      <tr><td><div class="cell"><svg class="i"><use href="#i-image"/></svg>Quick exports</div></td><td><code>%USERPROFILE%\Pictures\PixelsEditor</code> (default)</td></tr>
+    </tbody>
+  </table></div>
+  <footer><img src="../icon.png" alt="">Pixels Editor Wiki</footer>
+</section>
+
+</div>
+</main>
+
+<script>
+document.querySelectorAll('.copy').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var pre = button.closest('.code').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(function () {
+      var original = button.innerHTML;
+      button.classList.add('done');
+      button.innerHTML = '<svg class="i i-sm"><use href="#i-check"/></svg>Copied';
+      setTimeout(function () {
+        button.classList.remove('done');
+        button.innerHTML = original;
+      }, 1500);
+    });
+  });
+});
+
+var links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+var sections = links.map(function (link) {
+  return document.querySelector(link.getAttribute('href'));
+});
+
+function updateActive() {
+  var current = 0;
+  sections.forEach(function (section, i) {
+    if (section && section.getBoundingClientRect().top < 140) current = i;
+  });
+  links.forEach(function (link, i) {
+    link.classList.toggle('active', i === current);
+  });
+}
+window.addEventListener('scroll', updateActive, { passive: true });
+updateActive();
+
+links.forEach(function (link) {
+  link.addEventListener('click', function () {
+    document.body.classList.remove('nav-open');
+  });
+});
+
+document.getElementById('search').addEventListener('input', function (event) {
+  var query = event.target.value.trim().toLowerCase();
+  links.forEach(function (link, i) {
+    var section = sections[i];
+    var text = (link.textContent + ' ' + (section ? section.textContent : '')).toLowerCase();
+    link.classList.toggle('hidden', query !== '' && text.indexOf(query) === -1);
+  });
+});
+</script>
+</body>
+</html>
